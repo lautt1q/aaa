@@ -1,55 +1,33 @@
-# The Smiling Thing — Forge 1.20.1
+# El Sonriente — mod de terror para Minecraft 1.20.1 (Forge 47.x)
 
-A starter horror mod project for Minecraft Java Edition 1.20.1 / Forge 47.2.0 / Java 17.
+## Cómo compilarlo (una sola vez)
+1. Instalá **JDK 17** (Temurin/Adoptium).
+2. Abrí una terminal en esta carpeta y corré:
+   - Windows: `gradlew.bat build`
+   - Linux/Mac: `./gradlew build`
+3. El mod queda en `build/libs/sonriente-1.0.0.jar` → copialo a la carpeta `mods` de tu Minecraft 1.20.1 con **Forge 47.x** (47.1.0 o más nuevo).
 
-## Included
-- Custom registered hostile mob with a bespoke multipart model and texture.
-- Oversized pale head, protruding dark eyes, open smile cavity, long neck and glossy dark body silhouette.
-- Stalking behavior, player targeting, melee attack, occasional stare behavior and randomized ambient audio cues.
-- Spawn egg registration.
-- Lightweight geometry and infrequent sound triggers to keep the mob relatively inexpensive.
+Para probarlo desde el IDE: `gradlew runClient` (o importá el proyecto en IntelliJ / Eclipse como proyecto Gradle).
 
-## Build
-1. Install a 64-bit Java 17 JDK.
-2. Open this folder in IntelliJ IDEA or import it as a Gradle project.
-3. Let Gradle download ForgeGradle and Forge 1.20.1-47.2.0.
-4. If you have Gradle installed, run `gradle build` from this folder. Alternatively, import the folder as a Gradle project in IntelliJ IDEA and let the IDE sync it.
-5. The compiled JAR will be in `build/libs/`.
+## Cómo probarlo
+- Modo **Supervivencia** (en creativo no te ataca): `/summon sonriente:sonriente` o el *Huevo generador de El Sonriente* (pestaña Huevos).
+- De forma natural aparece muy de vez en cuando en el Overworld, solo en oscuridad, y nunca más de uno cerca.
 
-This source package does not include the Gradle wrapper. You need Java 17 and Gradle (or an IDE that can import Gradle projects) for the build step.
+## Qué hace
+- **Se congela cuando lo mirás** y se mueve rápido cuando mirás para otro lado (estilo Weeping Angel).
+- Al verlo por primera vez: **grito de susto**, pantalla oscura (efecto Oscuridad) y náuseas si está cerca.
+- Te caza a través de paredes, abre puertas, y si estás lejos **se teletransporta a tu espalda** cuando no lo ves.
+- **Música dinámica**: ambiente oscuro cuando está cerca, tema de persecución cuando te caza.
+- **Latido** que se acelera cuanto más cerca está, susurros, respiración, risa, pasos húmedos, gritos al atacar/herir/morir.
+- Mandíbula animada: sonrisa entreabierta → boca totalmente abierta gritando; brazos estirados al perseguir.
+- Cara pálida con **brillo tenue visible en la oscuridad**.
 
-## Test in game
-Use a Forge 1.20.1 development client and run:
-`/summon smilingthing:smiling_thing`
+## Optimización (sin lag)
+- Modelo de solo 12 cubos, textura de 128x64, sin dependencias (no usa GeckoLib).
+- La lógica pesada corre cada 5 ticks, solo recorre jugadores (no escanea entidades), y un solo Sonriente a la vez por zona.
+- Sonidos largos (música) en modo *stream*; todo el audio pesa ~900 KB.
 
-The spawn egg is registered as `smilingthing:smiling_thing_spawn_egg`.
-
-## Audio note
-This first version uses Minecraft's built-in cave ambience, Enderman scream and Ghast scream as dynamic sound cues. This keeps the package small and avoids bundling third-party audio. It does not yet include a custom looping music track or recorded original screams.
-
-## Performance notes
-The creature uses a modest number of cuboids, no particle spam, no per-tick pathfinding additions, and cooldown-based sound playback. Actual FPS depends on the rest of the modpack, render distance and hardware.
-
-## Current limitations / next polish pass
-The model is hand-built from cuboids, so the silhouette is stylized rather than a sculpted high-poly mesh. A Blockbench-authored mesh, custom UV unwrap, bespoke audio and refined walk/attack animations would be the next pass for a closer match to the reference.
-
-
-## Build automático en GitHub
-
-Este repositorio incluye GitHub Actions. Cada `push` a `main` o `master`, cada pull request y cada ejecución manual compilan el mod con Java 17 y Gradle 8.8.
-
-### Obtener el JAR desde GitHub
-1. Subí todos los archivos de este proyecto a un repositorio de GitHub.
-2. Abrí la pestaña **Actions** y seleccioná **Build The Smiling Thing**.
-3. Esperá a que termine el trabajo con tilde verde.
-4. Entrá en la ejecución y bajá el artefacto **The-Smiling-Thing-Forge-1.20.1**.
-5. Extraé el ZIP descargado y copiá el `.jar` a la carpeta `mods` de tu instalación Forge 1.20.1.
-
-> Nota: el artefacto de Actions es una compilación de prueba (artifact), no una publicación permanente de Releases. Para publicarlo como versión descargable permanente, se puede crear un tag y configurar un flujo de Releases.
-
-
-## Crash fix
-
-The spawn egg now uses Forge's `ForgeSpawnEggItem` with a supplier for the entity type. This avoids eagerly calling `SMILING_THING.get()` while registries are still being populated, which can cause `Registry Object not present` during startup.
-
-Build with Java 17 and Forge 1.20.1 (47.2.0) using the included GitHub Actions workflow.
+## Personalizar
+- Vida / velocidad / daño: `SonrienteEntity.createAttributes()`.
+- Frecuencia de aparición: `data/sonriente/forge/biome_modifier/sonriente_spawns.json` (`weight`). Para desactivar el spawn natural, borrá ese archivo.
+- Textura: `tools/gen_texture.py` (o editá el PNG). Sonidos: `tools/gen_sounds.py` (o reemplazá los .ogg).
