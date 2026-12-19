@@ -46,3 +46,10 @@ Este repositorio incluye GitHub Actions. Cada `push` a `main` o `master`, cada p
 5. Extraé el ZIP descargado y copiá el `.jar` a la carpeta `mods` de tu instalación Forge 1.20.1.
 
 > Nota: el artefacto de Actions es una compilación de prueba (artifact), no una publicación permanente de Releases. Para publicarlo como versión descargable permanente, se puede crear un tag y configurar un flujo de Releases.
+
+
+## Crash fix
+
+The spawn egg now uses Forge's `ForgeSpawnEggItem` with a supplier for the entity type. This avoids eagerly calling `SMILING_THING.get()` while registries are still being populated, which can cause `Registry Object not present` during startup.
+
+Build with Java 17 and Forge 1.20.1 (47.2.0) using the included GitHub Actions workflow.

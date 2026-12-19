@@ -5,7 +5,7 @@ import com.zectt.smilingthing.entity.SmilingThingEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.SpawnEggItem;
+import net.minecraftforge.common.ForgeSpawnEggItem;
 import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
@@ -19,5 +19,5 @@ public class ModEntities {
                     .sized(0.95F, 2.85F).clientTrackingRange(10).updateInterval(2).build("smilingthing:smiling_thing"));
 
     public static final RegistryObject<Item> SMILING_THING_SPAWN_EGG = ITEMS.register("smiling_thing_spawn_egg",
-            () -> new SpawnEggItem(SMILING_THING.get(), 0x171313, 0xD8D0CC, new Item.Properties()));
+            () -> new ForgeSpawnEggItem(SMILING_THING, 0x171313, 0xD8D0CC, new Item.Properties()));
 }
