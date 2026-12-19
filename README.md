@@ -1,33 +1,29 @@
-# El Sonriente — mod de terror para Minecraft 1.20.1 (Forge 47.x)
+# The Smiling Thing — Analog Horror Update
 
-## Cómo compilarlo (una sola vez)
-1. Instalá **JDK 17** (Temurin/Adoptium).
-2. Abrí una terminal en esta carpeta y corré:
-   - Windows: `gradlew.bat build`
-   - Linux/Mac: `./gradlew build`
-3. El mod queda en `build/libs/sonriente-1.0.0.jar` → copialo a la carpeta `mods` de tu Minecraft 1.20.1 con **Forge 47.x** (47.1.0 o más nuevo).
+Minecraft Java 1.20.1 · Forge 47.x · Java 17
 
-Para probarlo desde el IDE: `gradlew runClient` (o importá el proyecto en IntelliJ / Eclipse como proyecto Gradle).
+This project contains the revised creature silhouette inspired by the supplied references: a long, nearly black body, uneven lateral spines, elongated limbs, a blood-red mask, deep black eyes and a permanently open mouth. The model is built from Minecraft model geometry and uses a compact texture atlas.
 
-## Cómo probarlo
-- Modo **Supervivencia** (en creativo no te ataca): `/summon sonriente:sonriente` o el *Huevo generador de El Sonriente* (pestaña Huevos).
-- De forma natural aparece muy de vez en cuando en el Overworld, solo en oscuridad, y nunca más de uno cerca.
+Gameplay included:
+- Fast hostile pursuit and increased follow range.
+- Repeated unsettling ambient sounds and attack screams, assembled from Minecraft's built-in sound events (no external audio files are included).
+- A custom analog-horror death overlay while the player is dead.
+- Rosary: temporarily stuns and pushes the creature away.
+- Holy water: damages and knocks the creature back.
+- Spawn egg, rosary and holy water are added to the Spawn Eggs creative tab.
 
-## Qué hace
-- **Se congela cuando lo mirás** y se mueve rápido cuando mirás para otro lado (estilo Weeping Angel).
-- Al verlo por primera vez: **grito de susto**, pantalla oscura (efecto Oscuridad) y náuseas si está cerca.
-- Te caza a través de paredes, abre puertas, y si estás lejos **se teletransporta a tu espalda** cuando no lo ves.
-- **Música dinámica**: ambiente oscuro cuando está cerca, tema de persecución cuando te caza.
-- **Latido** que se acelera cuanto más cerca está, susurros, respiración, risa, pasos húmedos, gritos al atacar/herir/morir.
-- Mandíbula animada: sonrisa entreabierta → boca totalmente abierta gritando; brazos estirados al perseguir.
-- Cara pálida con **brillo tenue visible en la oscuridad**.
+## Build with GitHub Actions
+1. Upload the contents of this folder to the root of the existing repository (not the ZIP itself).
+2. Keep `.github/workflows/build.yml`.
+3. Commit the changes and open the Actions tab.
+4. Download the `The-Smiling-Thing-Forge-1.20.1` artifact from a successful run.
 
-## Optimización (sin lag)
-- Modelo de solo 12 cubos, textura de 128x64, sin dependencias (no usa GeckoLib).
-- La lógica pesada corre cada 5 ticks, solo recorre jugadores (no escanea entidades), y un solo Sonriente a la vez por zona.
-- Sonidos largos (música) en modo *stream*; todo el audio pesa ~900 KB.
+Build has not been verified in a local Minecraft client. Test the resulting JAR in a backup world first.
 
-## Personalizar
-- Vida / velocidad / daño: `SonrienteEntity.createAttributes()`.
-- Frecuencia de aparición: `data/sonriente/forge/biome_modifier/sonriente_spawns.json` (`weight`). Para desactivar el spawn natural, borrá ese archivo.
-- Textura: `tools/gen_texture.py` (o editá el PNG). Sonidos: `tools/gen_sounds.py` (o reemplazá los .ogg).
+Commands:
+```mcfunction
+/give @p smilingthing:smiling_thing_spawn_egg
+/give @p smilingthing:rosary
+/give @p smilingthing:holy_water
+/summon smilingthing:smiling_thing
+```

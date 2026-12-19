@@ -28,7 +28,7 @@ public class SmilingThingEntity extends Monster {
     public static AttributeSupplier.Builder createAttributes() {
         return Monster.createMonsterAttributes()
                 .add(Attributes.MAX_HEALTH, 52.0D)
-                .add(Attributes.MOVEMENT_SPEED, 0.255D)
+                .add(Attributes.MOVEMENT_SPEED, 0.46D)
                 .add(Attributes.ATTACK_DAMAGE, 8.0D)
                 .add(Attributes.FOLLOW_RANGE, 34.0D)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.75D);
@@ -36,7 +36,7 @@ public class SmilingThingEntity extends Monster {
 
     @Override protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.12D, true));
+        this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.48D, true));
         this.goalSelector.addGoal(6, new WaterAvoidingRandomStrollGoal(this, 0.72D));
         this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 18.0F));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
@@ -47,14 +47,30 @@ public class SmilingThingEntity extends Monster {
     @Override public void tick() {
         super.tick();
         if (!level().isClientSide) {
+            int stun = getPersistentData().getInt("RosaryStun");
+            if (stun > 0) {
+                getPersistentData().putInt("RosaryStun", stun - 1);
+                setTarget(null);
+                setDeltaMovement(0, getDeltaMovement().y, 0);
+                getNavigation().stop();
+            }
             if (ambientCooldown-- <= 0) {
                 Player player = level().getNearestPlayer(this, 20.0D);
                 if (player != null) {
                     playWorldSound("minecraft:ambient.cave", 0.65F, 0.65F + random.nextFloat() * 0.18F);
-                    if (random.nextFloat() < 0.34F) playWorldSound("minecraft:entity.enderman.scream", 0.55F, 0.65F);
-                    else if (random.nextFloat() < 0.16F) playWorldSound("minecraft:music_disc.11", 0.42F, 0.8F);
+                    float scare = random.nextFloat();
+                    if (scare < 0.42F) playWorldSound("minecraft:entity.enderman.scream", 0.82F, 0.55F);
+                    else if (scare < 0.72F) playWorldSound("minecraft:entity.ghast.scream", 0.92F, 0.62F);
+                    else if (scare < 0.88F) playWorldSound("minecraft:entity.phantom.swoop", 0.78F, 0.55F);
+                    else playWorldSound("minecraft:music_disc.11", 0.5F, 0.65F);
                 }
-                ambientCooldown = 360 + random.nextInt(420);
+                ambientCooldown = 180 + random.nextInt(220);
+            }
+            Player hunted = level().getNearestPlayer(this, 42.0D);
+            if (hunted != null && getPersistentData().getInt("RosaryStun") <= 0 && !hunted.isCreative() && !hunted.isSpectator()) {
+                setTarget(hunted);
+                if (distanceToSqr(hunted) < 18.0D * 18.0D && random.nextInt(150) == 0)
+                    playWorldSound("minecraft:entity.ghast.scream", 1.0F, 0.48F + random.nextFloat() * 0.18F);
             }
             Player watched = level().getNearestPlayer(this, 12.0D);
             if (watched != null && this.getTarget() == null && random.nextInt(80) == 0) {
